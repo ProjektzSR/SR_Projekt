@@ -24,6 +24,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "mikrofon.h"
+#include "wyswietlacz.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -127,11 +128,17 @@ int main(void)
   MX_USART2_UART_Init();
   MX_USB_HOST_Init();
   MX_DFSDM1_Init();
+
+  BSP_LCD_GLASS_Init();
+
   /* USER CODE BEGIN 2 */
+  BSP_LCD_GLASS_Clear();
   if (Mikrofon_Start() != HAL_OK)
   {
       Error_Handler();
   }
+
+  Wyswietlacz_print("   to jest wiadomosc testowa,  prosze zachowac spokuj   ", 400);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -143,6 +150,7 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     Mikrofon_Process();
+//    Wyswietlacz_print("wiadomosc testowa !!!");
   }
   /* USER CODE END 3 */
 }
