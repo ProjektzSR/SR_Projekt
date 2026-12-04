@@ -35,7 +35,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define DISP_TMP_TIME 1200U
+#define DISP_TMP_TIME 750U
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -105,11 +105,9 @@ int main(void)
   /* MCU Configuration--------------------------------------------------------*/
 
   /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
-  HAL_Init();
+	HAL_Init();
 
   /* USER CODE BEGIN Init */
-//  uint32_t display_tick = 0;	// ile ticków minęło od ostatniego wysłania na wyświetlacz
-//  uint8_t display_showing = 0;	// czy wyświetlacz aktualnie coś pokazuje
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -140,7 +138,8 @@ int main(void)
       Error_Handler();
   }
 
-//  Wyswietlacz_print("   to jest wiadomosc testowa,  prosze zachowac spokuj   ", 500);
+//  Wyswietlacz_Print(" TEST ");
+//  Wyswietlacz_Clear(0);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -158,14 +157,19 @@ int main(void)
     if (dir != JOYSTICK_NONE) {
     	Wyswietlacz_PrintTmp(Joystick_GetName(dir), DISP_TMP_TIME);
 
-//    	switch (dir) {
-//    		case JOYSTICK_CENTER: break;
-//    		case JOYSTICK_LEFT: break;
-//    		case JOYSTICK_RIGHT: break;
-//    		case JOYSTICK_UP: break;
-//    		case JOYSTICK_DOWN: break;
-//    		default: break;
-//    	}
+    	switch (dir) {
+    		case JOYSTICK_CENTER:
+    			Wyswietlacz_SetBar(4); break;
+    		case JOYSTICK_UP:
+    			Wyswietlacz_SetBar(3); break;
+    		case JOYSTICK_RIGHT:
+    			Wyswietlacz_SetBar(2); break;
+    		case JOYSTICK_LEFT:
+    			Wyswietlacz_SetBar(1); break;
+    		case JOYSTICK_DOWN:
+    			Wyswietlacz_SetBar(0); break;
+    		default: break;
+    	}
     }
     if (Joystick_IsPressed()) Wyswietlacz_ResetTimer();
     Wyswietlacz_CheckTmpClear();

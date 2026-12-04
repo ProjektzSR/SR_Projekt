@@ -10,7 +10,7 @@
 
 void Wyswietlacz_Init(void);
 
-void Wyswietlacz_Clear(uint8_t clear_bar);
+void Wyswietlacz_Clear(void);
 
 void Wyswietlacz_Print(const char *msg);
 
@@ -23,8 +23,6 @@ void Wyswietlacz_SetBar(uint8_t level);
 void Wyswietlacz_ResetTimer(void);
 
 void Wyswietlacz_CheckTmpClear(void);
-
-
 
 
 #endif /* INC_WYSWIETLACZ_H_ */
