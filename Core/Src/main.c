@@ -35,7 +35,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define MAX_DISP_TIME 1200U
+#define DISP_TMP_TIME 1200U
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -108,8 +108,8 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-  uint32_t display_tick = 0;	// ile ticków minęło od ostatniego wysłania na wyświetlacz
-  uint8_t display_showing = 0;	// czy wyświetlacz aktualnie coś pokazuje
+//  uint32_t display_tick = 0;	// ile ticków minęło od ostatniego wysłania na wyświetlacz
+//  uint8_t display_showing = 0;	// czy wyświetlacz aktualnie coś pokazuje
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -153,13 +153,10 @@ int main(void)
     /* USER CODE BEGIN 3 */
     Mikrofon_Process();
 
-//    Wyswietlacz_Print("hello", 10);
     JoyDir_t dir = Joystick_GetEvent();
 
     if (dir != JOYSTICK_NONE) {
-    	Wyswietlacz_Print(Joystick_GetName(dir));
-    	display_showing = 1;
-    	display_tick = HAL_GetTick();
+    	Wyswietlacz_PrintTmp(Joystick_GetName(dir), DISP_TMP_TIME);
 
 //    	switch (dir) {
 //    		case JOYSTICK_CENTER: break;
@@ -169,13 +166,10 @@ int main(void)
 //    		case JOYSTICK_DOWN: break;
 //    		default: break;
 //    	}
-    } else if (display_showing) {
-    	if (Joystick_IsPressed()) display_tick = HAL_GetTick();
-    	else if (HAL_GetTick() - display_tick >= MAX_DISP_TIME) {
-    		Wyswietlacz_Clear();
-    		display_showing = 0;
-    	}
     }
+    if (Joystick_IsPressed()) Wyswietlacz_ResetTimer();
+    Wyswietlacz_CheckTmpClear();
+
   }
   /* USER CODE END 3 */
 }
