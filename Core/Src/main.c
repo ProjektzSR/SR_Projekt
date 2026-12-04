@@ -25,6 +25,7 @@
 /* USER CODE BEGIN Includes */
 #include "mikrofon.h"
 #include "wyswietlacz.h"
+#include "joystick.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -34,6 +35,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define MAX_DISP_TIME 1200U
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -106,7 +108,8 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-
+  uint32_t display_tick = 0;	// ile ticków minęło od ostatniego wysłania na wyświetlacz
+  uint8_t display_showing = 0;	// czy wyświetlacz aktualnie coś pokazuje
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -128,17 +131,16 @@ int main(void)
   MX_USART2_UART_Init();
   MX_USB_HOST_Init();
   MX_DFSDM1_Init();
-
-  BSP_LCD_GLASS_Init();
-
   /* USER CODE BEGIN 2 */
-  BSP_LCD_GLASS_Clear();
+  Joystick_Init();
+  Wyswietlacz_Init();
+
   if (Mikrofon_Start() != HAL_OK)
   {
       Error_Handler();
   }
 
-  Wyswietlacz_print("   to jest wiadomosc testowa,  prosze zachowac spokuj   ", 400);
+//  Wyswietlacz_print("   to jest wiadomosc testowa,  prosze zachowac spokuj   ", 500);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -150,7 +152,30 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     Mikrofon_Process();
-//    Wyswietlacz_print("wiadomosc testowa !!!");
+
+//    Wyswietlacz_Print("hello", 10);
+    JoyDir_t dir = Joystick_GetEvent();
+
+    if (dir != JOYSTICK_NONE) {
+    	Wyswietlacz_Print(Joystick_GetName(dir));
+    	display_showing = 1;
+    	display_tick = HAL_GetTick();
+
+//    	switch (dir) {
+//    		case JOYSTICK_CENTER: break;
+//    		case JOYSTICK_LEFT: break;
+//    		case JOYSTICK_RIGHT: break;
+//    		case JOYSTICK_UP: break;
+//    		case JOYSTICK_DOWN: break;
+//    		default: break;
+//    	}
+    } else if (display_showing) {
+    	if (Joystick_IsPressed()) display_tick = HAL_GetTick();
+    	else if (HAL_GetTick() - display_tick >= MAX_DISP_TIME) {
+    		Wyswietlacz_Clear();
+    		display_showing = 0;
+    	}
+    }
   }
   /* USER CODE END 3 */
 }
@@ -651,7 +676,7 @@ static void MX_GPIO_Init(void)
                            JOY_DOWN_Pin */
   GPIO_InitStruct.Pin = JOY_CENTER_Pin|JOY_LEFT_Pin|JOY_RIGHT_Pin|JOY_UP_Pin
                           |JOY_DOWN_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
   GPIO_InitStruct.Pull = GPIO_PULLDOWN;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
@@ -682,12 +707,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : EXT_RST_Pin GYRO_INT1_Pin */
-  GPIO_InitStruct.Pin = EXT_RST_Pin|GYRO_INT1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_EVT_RISING;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
-
   /*Configure GPIO pin : GYRO_CS_Pin */
   GPIO_InitStruct.Pin = GYRO_CS_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
@@ -715,11 +734,21 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(XL_CS_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : XL_INT_Pin */
-  GPIO_InitStruct.Pin = XL_INT_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_EVT_RISING;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(XL_INT_GPIO_Port, &GPIO_InitStruct);
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI0_IRQn, 6, 0);
+  HAL_NVIC_EnableIRQ(EXTI0_IRQn);
+
+  HAL_NVIC_SetPriority(EXTI1_IRQn, 6, 0);
+  HAL_NVIC_EnableIRQ(EXTI1_IRQn);
+
+  HAL_NVIC_SetPriority(EXTI2_IRQn, 6, 0);
+  HAL_NVIC_EnableIRQ(EXTI2_IRQn);
+
+  HAL_NVIC_SetPriority(EXTI3_IRQn, 6, 0);
+  HAL_NVIC_EnableIRQ(EXTI3_IRQn);
+
+  HAL_NVIC_SetPriority(EXTI9_5_IRQn, 6, 0);
+  HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
 
 }
 
